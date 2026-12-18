@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SIDUKUH · Portal Gulurejo</title>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <div class="topbar-title">SIDUKUH</div>
+      <div id="userInfo" class="topbar-sub">Memuat profil...</div>
+    </div>
+    <button id="btnLogout" class="btn btn-ghost" type="button">Keluar</button>
+  </header>
+
+  <main class="container">
+    <div class="card">
+      <div class="card-title">Data Penduduk Wilayah</div>
+      <input id="searchInput" class="search-input" type="search" placeholder="Cari nama atau NIK..." />
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>NIK</th>
+              <th>Nama</th>
+              <th>Wilayah</th>
+              <th>Status</th>
+              <th>Sync OpenSID</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyPenduduk">
+            <tr><td colspan="5" class="muted">Memuat data...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { AppAPI } from '../js/services/api.js';
+    import { showToast, escapeHtml } from '../js/ui/toast.js';
+
+    const tbody = document.getElementById('tbodyPenduduk');
+    const searchInput = document.getElementById('searchInput');
+
+    async function loadData(search = '') {
+      try {
+        const rows = await AppAPI.getDaftarPenduduk({ search });
+        if (!rows.length) {
+          tbody.innerHTML = '<tr><td colspan="5" class="muted">Tidak ada data di wilayah ini.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = rows.map((r) => {
+          const wil = r.wilayah_rt
+            ? `${r.wilayah_rt.padukuhan?.nama_padukuhan || '-'} · RT ${r.wilayah_rt.rt}/${r.wilayah_rt.rw}`
+            : '-';
+          const badgeClass = r.sync_status === 'synced' ? 'badge' : 'badge badge-warn';
+          return `
+            <tr>
+              <td>${escapeHtml(r.nik)}</td>
+              <td><strong>${escapeHtml(r.nama)}</strong></td>
+              <td>${escapeHtml(wil)}</td>
+              <td>${escapeHtml(r.status_dasar)}</td>
+              <td><span class="${badgeClass}">${escapeHtml(r.sync_status)}</span></td>
+            </tr>
+          `;
+        }).join('');
+      } catch (err) {
+        showToast(err.message || 'Gagal memuat data penduduk.', 'error');
+      }
+    }
+
+    const profile = await AppAPI.requireRole(['dukuh', 'admin'], '../');
+    if (profile) {
+      const wilLabel = profile.padukuhan?.nama_padukuhan || 'Semua Padukuhan';
+      document.getElementById('userInfo').textContent = `${profile.nama_lengkap} · ${wilLabel}`;
+      loadData();
+    }
+
+    let timer = null;
+    searchInput.addEventListener('input', () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => loadData(searchInput.value), 300);
+    });
+
+    document.getElementById('btnLogout').addEventListener('click', async () => {
+      await AppAPI.logout();
+      window.location.replace('../index.html');
+    });
+  </script>
+</body>
+</html>

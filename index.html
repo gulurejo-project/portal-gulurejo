@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#064e3b" />
+  <title>Masuk · Portal Kalurahan Gulurejo</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <main class="auth-wrap">
+    <section class="auth-card">
+      <h1 class="brand-title">Portal Gulurejo</h1>
+      <p class="brand-sub">Pelayanan Mandiri · SIDUKUH · E-Pamong</p>
+
+      <form id="loginForm" autocomplete="on">
+        <div class="field">
+          <label for="identifier">NIK / Username / Email</label>
+          <input id="identifier" type="text" placeholder="Contoh: dukuh.uji atau 16 digit NIK" required />
+        </div>
+        <div class="field">
+          <label for="password">Kata Sandi</label>
+          <input id="password" type="password" placeholder="Masukkan kata sandi" required />
+        </div>
+        <button id="btnLogin" class="btn btn-primary" type="submit">Masuk</button>
+      </form>
+
+      <p class="hint">Mode uji coba Fase 1 · Gunakan data dummy sementara.</p>
+    </section>
+  </main>
+
+  <script type="module">
+    import { AppAPI } from './js/services/api.js';
+    import { APP_CONFIG } from './js/config.js';
+    import { showToast } from './js/ui/toast.js';
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    AppAPI.redirectIfAuthenticated('./');
+
+    const form = document.getElementById('loginForm');
+    const btn = document.getElementById('btnLogin');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const identifier = document.getElementById('identifier').value;
+      const password = document.getElementById('password').value;
+
+      btn.disabled = true;
+      btn.textContent = 'Memeriksa...';
+
+      try {
+        const profile = await AppAPI.login(identifier, password);
+        showToast(`Selamat datang, ${profile.nama_lengkap}`, 'success');
+        const target = APP_CONFIG.ROLE_ROUTES[profile.role] || 'index.html';
+        setTimeout(() => { window.location.replace(`./${target}`); }, 350);
+      } catch (err) {
+        showToast(err.message || 'Gagal masuk.', 'error');
+        btn.disabled = false;
+        btn.textContent = 'Masuk';
+      }
+    });
+  </script>
+</body>
+</html>

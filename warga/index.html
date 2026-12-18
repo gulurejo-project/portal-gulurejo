@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pelayanan Mandiri · Portal Gulurejo</title>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <div class="topbar-title">Pelayanan Warga Mandiri</div>
+      <div id="userInfo" class="topbar-sub">Memuat profil...</div>
+    </div>
+    <button id="btnLogout" class="btn btn-ghost" type="button">Keluar</button>
+  </header>
+
+  <main class="container">
+    <div class="card">
+      <div class="card-title">Pengajuan & Pelacakan Surat</div>
+      <p class="muted">Kerangka Fase 4 siap diisi setelah data penduduk & alur E-Pamong berjalan.</p>
+    </div>
+  </main>
+
+  <script type="module">
+    import { AppAPI } from '../js/services/api.js';
+
+    const profile = await AppAPI.requireRole(['warga', 'admin'], '../');
+    if (profile) {
+      document.getElementById('userInfo').textContent = profile.nama_lengkap;
+    }
+
+    document.getElementById('btnLogout').addEventListener('click', async () => {
+      await AppAPI.logout();
+      window.location.replace('../index.html');
+    });
+  </script>
+</body>
+</html>

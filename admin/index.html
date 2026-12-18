@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin Kalurahan · Portal Gulurejo</title>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <div class="topbar-title">Admin Kalurahan</div>
+      <div id="userInfo" class="topbar-sub">Memuat profil...</div>
+    </div>
+    <button id="btnLogout" class="btn btn-ghost" type="button">Keluar</button>
+  </header>
+
+  <main class="container">
+    <div class="card">
+      <div class="card-title">Modul Aktif (Tahap Uji Fase 1)</div>
+      <p class="muted" style="margin-bottom: 12px;">
+        Akun Admin dapat melihat seluruh data dummy lintas padukuhan untuk memverifikasi aturan keamanan RLS.
+      </p>
+      <a class="btn btn-primary" href="../sidukuh/index.html" style="text-decoration:none; max-width:260px;">
+        Buka Daftar Penduduk (SIDUKUH)
+      </a>
+    </div>
+  </main>
+
+  <script type="module">
+    import { AppAPI } from '../js/services/api.js';
+
+    const profile = await AppAPI.requireRole(['admin'], '../');
+    if (profile) {
+      document.getElementById('userInfo').textContent = `${profile.nama_lengkap} · Administrator`;
+    }
+
+    document.getElementById('btnLogout').addEventListener('click', async () => {
+      await AppAPI.logout();
+      window.location.replace('../index.html');
+    });
+  </script>
+</body>
+</html>
